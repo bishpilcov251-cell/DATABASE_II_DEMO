@@ -82,6 +82,16 @@ begin
 	print 'Esquema JLLB existe';
 end;
 go
+if SCHEMA_ID (N'Hospedaje') is null
+begin 
+Exec (N'Create schema Hospedaje Authorization dbo;'); 
+print 'Esquema Hospedaje creado'; 
+end 
+else
+begin 
+print 'Esquema Hospedaje existe'; 
+end; 
+go
 /*
 Creacion de Tablas
 -- Validar Existencia
@@ -507,3 +517,116 @@ CREATE TABLE Compras.Direccion_Proveedor (
 );
 print 'Tabla Direccion Proveedor Creada';
 go
+
+--Crear tabla Tipo_Alojamiento 
+if OBJECT_ID('Hospedaje.Tipo_Alojamiento', 'U') is not null
+begin
+	Drop Table Hospedaje.Tipo_Alojamiento;
+	print 'La tabla Hospedaje.Tipo_Alojamiento Eliminada'; 
+end
+go
+CREATE TABLE Hospedaje.Tipo_Alojamiento (
+ idtipoalojamiento int identity (1,1), 
+ nombre_tipo varchar(50) not null, --Hotel, Casa de Campo, Hostal, 
+ descripcion nvarchar (max) null,
+ fecha_registro datetime default getdate(),
+ icono_url varchar (255) null
+ constraint PK_tipo_alojamiento primary key
+ (idtipoalojamiento), 
+ constraint UQ_nombre_tipo_aloj
+ UNIQUE(nombre_tipo)
+); 
+print 'Tabla Tipo_Alojamiento creada';
+go
+--Crear tabla Alojamiento 
+if OBJECT_ID('Hospedaje.Alojamiento', 'U') is not null
+begin
+	Drop Table Hospedaje.Alojamiento;
+	print 'La tabla Hospedaje.Alojamiento Eliminada'; 
+end
+go
+CREATE TABLE  Hospedaje.Alojamiento
+(
+idalojamiento int identity (1,1),
+constraint PK_alojamiento primary key (idalojamiento), 
+idtipoalojamiento int not null, 
+constraint FK_alojamiento foreign key (idtipoalojamiento) references 
+Hospedaje.Tipo_Alojamiento (idtipoalojamiento), 
+nombre varchar (100) not null, 
+telefono varchar (20), 
+correo varchar (100), 
+categoria_Estrellas tinyint,
+fecha_registro datetime default getdate(),
+constraint CHK_categoria_estrellas
+check (categoria_Estrellas between 1 and 5) --Aplica soloa a hoteles 
+); 
+print 'Tabla Alojamiento creada'; 
+go
+
+--Crear tabla Direccion_Alojamiento 
+if OBJECT_ID('Hospedaje.Direccion_Alojamiento', 'U') is not null
+begin
+	Drop Table Hospedaje.Direccion_Alojamiento;
+	print 'La tabla Hospedaje.Direccion_Alojamiento Eliminada'; 
+end
+go
+CREATE TABLE Hospedaje.Direccion_Alojamiento(
+ idalojamiento int not null,
+ iddireccion int not null, 
+ tipo_direccion varchar (20) not null default 'Fisica', 
+ referencia varchar (max), 
+ es_principal bit default 0, 
+ fecha_registro datetime default getdate(),
+ constraint PK_dire_alojamiento primary key (idalojamiento , iddireccion), 
+ constraint FK_id_alojamiento 
+ foreign key (idalojamiento) references
+ Hospedaje.Alojamiento(idalojamiento),
+ constraint FK_id_direccion 
+ foreign key (iddireccion) references jllb.Direccion(iddireccion)
+);
+print 'Tabla Direccon_Alojamiento creada'; 
+go
+
+--Crear tabla Proveedor_Alojamiento 
+if OBJECT_ID('Hospedaje.Proveedor_Alojamiento', 'U') is not null
+begin
+	Drop Table Hospedaje.Proveedor_Alojamiento;
+	print 'La tabla Hospedaje.Proveedor_Alojamiento Eliminada'; 
+end
+go
+
+CREATE TABLE Hospedaje.Proveedor_Alojamiento(
+ idproveedoralojamiento int not null identity (1,1), 
+ idpersona int not null, 
+ idalojamiento int not null , 
+ constraint PK_ProveedorAlojamiento primary key 
+ (idproveedoralojamiento), 
+ constraint FK_idpersona_provee_alojamiento
+ foreign key (idpersona) references rrhh.persona (idpersona), 
+ constraint FK_idealojamiento_provee_alojamiento
+ foreign key (idalojamiento) references Hospedaje.alojamiento (idalojamiento)
+); 
+print 'Tabla Proveedor_Alojamiento creada'; 
+go
+
+--Crear tabla Tipo_habitacion 
+if OBJECT_ID('Hospedaje.Tipo_habitacion', 'U') is not null
+begin
+	Drop Table Hospedaje.Tipo_habitacion;
+	print 'La tabla Hospedaje.Tipo_habitacion Eliminada'; 
+end
+go
+
+CREATE TABLE Hospedaje.Tipo_habitacion(
+idtipohabitacion int not null identity (1,1), 
+nombrehabitacion varchar(50) not null,
+constraint PK_idtipohabitacion primary key (idtipohabitacion), 
+constraint UQ_nombrehabitacion UNIQUE (nombrehabitacion), 
+capacidad_persona int not null, 
+descripcion varchar(max), 
+fecha_registro datetime default getdate(),
+); 
+print 'Tabla Tipo_habiatacion creada'; 
+go
+
+
