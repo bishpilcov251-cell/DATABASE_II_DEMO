@@ -2,7 +2,7 @@
 Base Datos para sector Turismo
 ------------------------------
 Incluye Reservas, Clientes, Empleados, Transporte, Hospedaje
-Lugares Turisticos, Proveedores ect.
+Lugares Turisticos, Proveedores etc.
 */
 
 -- USA BASE MODELO
@@ -10,22 +10,22 @@ USE master;
 GO
 
 -- Validar existencia base de datos y cerrar conexiones activas si existe
-IF DB_ID(N'Turismo_JLLB') IS NOT NULL
+IF DB_ID(N'Turismo_BDIV') IS NOT NULL
 BEGIN
-    ALTER DATABASE Turismo_JLLB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE Turismo_JLLB;
-    PRINT 'Base de datos Turismo_JLLB Eliminada';
+    ALTER DATABASE Turismo_BDIV SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE Turismo_BDIV;
+    PRINT 'Base de datos Turismo_BDIV Eliminada';
 END
 GO
 
 -- Crear la base de datos
-CREATE DATABASE Turismo_JLLB;
-PRINT 'Se ha creado la base de datos Turismo_JLLB';
+CREATE DATABASE Turismo_BDIV;
+PRINT 'Se ha creado la base de datos Turismo_BDIV';
 GO
 
 -- Usar la base de datos creada
-USE Turismo_JLLB;
-PRINT 'Usando Turismo_JLLB';
+USE Turismo_BDIV;
+PRINT 'Usando Turismo_BDIV';
 GO
 
 -- Crear esquemas
@@ -73,14 +73,14 @@ BEGIN
 END;
 GO
 
-IF SCHEMA_ID(N'JLLB') IS NULL
+IF SCHEMA_ID(N'BDIV') IS NULL
 BEGIN
-    EXEC (N'CREATE SCHEMA JLLB AUTHORIZATION dbo;');
-    PRINT 'Esquema JLLB Creado';
+    EXEC (N'CREATE SCHEMA BDIV AUTHORIZATION dbo;');
+    PRINT 'Esquema BDIV Creado';
 END
 ELSE
 BEGIN
-    PRINT 'Esquema JLLB existe';
+    PRINT 'Esquema BDIV existe';
 END;
 GO
 
@@ -124,14 +124,14 @@ Creacion de Tablas
 */
 
 -- Crear Tabla Pais
-IF OBJECT_ID(N'JLLB.Pais', 'U') IS NOT NULL
+IF OBJECT_ID(N'BDIV.Pais', 'U') IS NOT NULL
 BEGIN
-    DROP TABLE JLLB.Pais;
-    PRINT 'La tabla JLLB.Pais Eliminada';
+    DROP TABLE BDIV.Pais;
+    PRINT 'La tabla BDIV.Pais Eliminada';
 END
 GO
 
-CREATE TABLE JLLB.Pais (
+CREATE TABLE BDIV.Pais (
     idpais int PRIMARY KEY IDENTITY(1,1),
     nombrepais varchar(40) NOT NULL,
     codigoiso varchar(3) NOT NULL,
@@ -139,38 +139,38 @@ CREATE TABLE JLLB.Pais (
     CONSTRAINT UQ_nombrepais UNIQUE (nombrepais),
     CONSTRAINT UQ_codigoiso UNIQUE (codigoiso)
 );
-PRINT 'La tabla JLLB.Pais creada';
+PRINT 'La tabla BDIV.Pais creada';
 GO
 
 -- Crear tabla nacionalidad
-IF OBJECT_ID(N'JLLB.Nacionalidad', 'U') IS NOT NULL
+IF OBJECT_ID(N'BDIV.Nacionalidad', 'U') IS NOT NULL
 BEGIN
-    DROP TABLE JLLB.Nacionalidad;
-    PRINT 'La tabla JLLB.Nacionalidad Eliminada';
+    DROP TABLE BDIV.Nacionalidad;
+    PRINT 'La tabla BDIV.Nacionalidad Eliminada';
 END
 GO
 
-CREATE TABLE JLLB.Nacionalidad (
+CREATE TABLE BDIV.Nacionalidad (
     idnacionalidad int IDENTITY(1,1),
     nomnacionalidad varchar(80) NOT NULL,
     idpais int NOT NULL,
     fecha_registro datetime DEFAULT GETDATE(),
     CONSTRAINT PK_nacionalidad PRIMARY KEY (idnacionalidad),
     CONSTRAINT UQ_nacionalidad UNIQUE (nomnacionalidad),
-    CONSTRAINT FK_pais_nacionalidad FOREIGN KEY (idpais) REFERENCES JLLB.Pais (idpais)
+    CONSTRAINT FK_pais_nacionalidad FOREIGN KEY (idpais) REFERENCES BDIV.Pais (idpais)
 );
 PRINT 'Tabla Nacionalidad Creada';
 GO
 
 -- Crear tabla region (Departamento)
-IF OBJECT_ID(N'JLLB.Region', 'U') IS NOT NULL
+IF OBJECT_ID(N'BDIV.Region', 'U') IS NOT NULL
 BEGIN
-    DROP TABLE JLLB.Region;
-    PRINT 'La tabla JLLB.Region Eliminada';
+    DROP TABLE BDIV.Region;
+    PRINT 'La tabla BDIV.Region Eliminada';
 END
 GO
 
-CREATE TABLE JLLB.Region (
+CREATE TABLE BDIV.Region (
     idregion int IDENTITY(1,1),
     nomregion varchar(80) NOT NULL,
     codigoubigeo varchar(3) NOT NULL,
@@ -178,47 +178,47 @@ CREATE TABLE JLLB.Region (
     fecha_registro datetime DEFAULT GETDATE(),
     CONSTRAINT PK_region PRIMARY KEY (idregion),
     CONSTRAINT UQ_nomregion UNIQUE (nomregion),
-    CONSTRAINT FK_region_pais FOREIGN KEY (idpais) REFERENCES JLLB.Pais (idpais)
+    CONSTRAINT FK_region_pais FOREIGN KEY (idpais) REFERENCES BDIV.Pais (idpais)
 );
 PRINT 'Tabla Region Creada';
 GO
 
 -- Crear tabla subregion (Provincia)
-IF OBJECT_ID(N'JLLB.SubRegion', 'U') IS NOT NULL
+IF OBJECT_ID(N'BDIV.SubRegion', 'U') IS NOT NULL
 BEGIN
-    DROP TABLE JLLB.SubRegion;
-    PRINT 'La tabla JLLB.SubRegion Eliminada';
+    DROP TABLE BDIV.SubRegion;
+    PRINT 'La tabla BDIV.SubRegion Eliminada';
 END
 GO
 
-CREATE TABLE JLLB.Subregion (
+CREATE TABLE BDIV.Subregion (
     idsubregion int IDENTITY(1,1),
     nomsubregion nvarchar(100) NOT NULL,
     codigo_ubigeo varchar(4) NOT NULL,
     idregion int NOT NULL,
     fecha_registro datetime DEFAULT GETDATE(),
     CONSTRAINT PK_subregion PRIMARY KEY (idsubregion),
-    CONSTRAINT FK_subregion_region FOREIGN KEY (idregion) REFERENCES JLLB.Region (idregion)
+    CONSTRAINT FK_subregion_region FOREIGN KEY (idregion) REFERENCES BDIV.Region (idregion)
 );
 PRINT 'Tabla Subregion creada';
 GO
 
 -- Crear tabla ciudad o distrito
-IF OBJECT_ID(N'JLLB.Ciudad', 'U') IS NOT NULL
+IF OBJECT_ID(N'BDIV.Ciudad', 'U') IS NOT NULL
 BEGIN
-    DROP TABLE JLLB.Ciudad;
-    PRINT 'La tabla JLLB.Ciudad Eliminada';
+    DROP TABLE BDIV.Ciudad;
+    PRINT 'La tabla BDIV.Ciudad Eliminada';
 END
 GO
 
-CREATE TABLE JLLB.Ciudad (
+CREATE TABLE BDIV.Ciudad (
     idciudad int IDENTITY(1,1),
     nomciudad varchar(80) NOT NULL,
     codigo_ubigeo varchar(6),
     idsubregion int NOT NULL,
     fecha_registro datetime DEFAULT GETDATE(),
     CONSTRAINT PK_ciudad PRIMARY KEY (idciudad),
-    CONSTRAINT FK_ciudad_subregion FOREIGN KEY (idsubregion) REFERENCES JLLB.Subregion (idsubregion)
+    CONSTRAINT FK_ciudad_subregion FOREIGN KEY (idsubregion) REFERENCES BDIV.Subregion (idsubregion)
 );
 PRINT 'Tabla Ciudad creada';
 GO
@@ -277,7 +277,7 @@ CREATE TABLE RRHH.Persona (
     CONSTRAINT PK_persona PRIMARY KEY (idpersona),
     CONSTRAINT UQ_persona_documento UNIQUE (idtipodocumento, numero_documento),
     CONSTRAINT FK_Persona_tipodocumento FOREIGN KEY (idtipodocumento) REFERENCES RRHH.TipoDocumento (idtipodocumento),
-    CONSTRAINT FK_persona_nacionalidad FOREIGN KEY (idnacionalidad) REFERENCES JLLB.Nacionalidad (idnacionalidad)
+    CONSTRAINT FK_persona_nacionalidad FOREIGN KEY (idnacionalidad) REFERENCES BDIV.Nacionalidad (idnacionalidad)
 );
 PRINT 'Tabla Persona Creada';
 GO
@@ -302,14 +302,14 @@ PRINT 'Tabla Cargo Creada';
 GO
 
 -- Crear tabla Direccion
-IF OBJECT_ID(N'JLLB.Direccion', 'U') IS NOT NULL
+IF OBJECT_ID(N'BDIV.Direccion', 'U') IS NOT NULL
 BEGIN
-    DROP TABLE JLLB.Direccion;
-    PRINT 'La tabla JLLB.Direccion Eliminada';
+    DROP TABLE BDIV.Direccion;
+    PRINT 'La tabla BDIV.Direccion Eliminada';
 END
 GO
 
-CREATE TABLE JLLB.Direccion (
+CREATE TABLE BDIV.Direccion (
     iddireccion int IDENTITY(1,1),
     idciudad int NOT NULL,
     tipo_calle nvarchar(50) NOT NULL,
@@ -323,7 +323,7 @@ CREATE TABLE JLLB.Direccion (
     altitud decimal(10,8) NULL,
     fecha_registro datetime DEFAULT GETDATE(),
     CONSTRAINT PK_direccion PRIMARY KEY (iddireccion),
-    CONSTRAINT FK_direccion_ciudad FOREIGN KEY (idciudad) REFERENCES JLLB.Ciudad (idciudad)
+    CONSTRAINT FK_direccion_ciudad FOREIGN KEY (idciudad) REFERENCES BDIV.Ciudad (idciudad)
 );
 PRINT 'Tabla Direccion Creada';
 GO
@@ -404,7 +404,7 @@ CREATE TABLE Ventas.Direccion_Cliente (
         CONSTRAINT CHK_Estado_Direccion_Cliente CHECK (estado_direccion IN ('Activo', 'Inactivo', 'Suspendido')),
     CONSTRAINT PK_direccion_cliente PRIMARY KEY (idpersona, iddireccion),
     CONSTRAINT FK_direccion_cliente_persona FOREIGN KEY (idpersona) REFERENCES RRHH.Persona (idpersona),
-    CONSTRAINT FK_direccion_cliente FOREIGN KEY (iddireccion) REFERENCES JLLB.Direccion (iddireccion)
+    CONSTRAINT FK_direccion_cliente FOREIGN KEY (iddireccion) REFERENCES BDIV.Direccion (iddireccion)
 );
 PRINT 'Tabla Direccion Cliente Creada';
 GO
@@ -428,7 +428,7 @@ CREATE TABLE RRHH.Direccion_Empleado (
         CONSTRAINT CHK_Estado_Direccion_Empleado CHECK (estado_direccion IN ('Activo', 'Inactivo', 'Suspendido')),
     CONSTRAINT PK_direccion_empleado PRIMARY KEY (idpersona, iddireccion),
     CONSTRAINT FK_direccion_empleado_persona FOREIGN KEY (idpersona) REFERENCES RRHH.Persona (idpersona),
-    CONSTRAINT FK_direccion_empleado FOREIGN KEY (iddireccion) REFERENCES JLLB.Direccion (iddireccion)
+    CONSTRAINT FK_direccion_empleado FOREIGN KEY (iddireccion) REFERENCES BDIV.Direccion (iddireccion)
 );
 PRINT 'Tabla Direccion Empleado Creada';
 GO
@@ -449,7 +449,7 @@ CREATE TABLE Compras.Categoria_Proveedor (
     CONSTRAINT PK_cat_proveedor PRIMARY KEY (idcat_proveedor),
     CONSTRAINT UQ_nombre_cat_proveedor UNIQUE (nomcat_proveedor)
 );
-PRINT 'Tabla Categoria Provedoor Creada';
+PRINT 'Tabla Categoria Proveedor Creada';
 GO
 
 -- Crear tabla Proveedor
@@ -498,7 +498,7 @@ CREATE TABLE Compras.Direccion_Proveedor (
         CONSTRAINT CHK_Estado_Direccion_Proveedor CHECK (estado_proveedor IN ('Activo', 'Inactivo', 'Suspendido')),
     CONSTRAINT PK_direccion_proveedor PRIMARY KEY (idpersona, iddireccion),
     CONSTRAINT FK_direccion_proveedor_persona FOREIGN KEY (idpersona) REFERENCES RRHH.Persona (idpersona),
-    CONSTRAINT FK_direccion_proveedor_dir FOREIGN KEY (iddireccion) REFERENCES JLLB.Direccion (iddireccion)
+    CONSTRAINT FK_direccion_proveedor_dir FOREIGN KEY (iddireccion) REFERENCES BDIV.Direccion (iddireccion)
 );
 PRINT 'Tabla Direccion Proveedor Creada';
 GO
@@ -563,9 +563,9 @@ CREATE TABLE Hospedaje.Direccion_Alojamiento (
     fecha_registro datetime DEFAULT GETDATE(),
     CONSTRAINT PK_dire_alojamiento PRIMARY KEY (idalojamiento, iddireccion),
     CONSTRAINT FK_id_alojamiento FOREIGN KEY (idalojamiento) REFERENCES Hospedaje.Alojamiento (idalojamiento),
-    CONSTRAINT FK_id_direccion FOREIGN KEY (iddireccion) REFERENCES JLLB.Direccion (iddireccion)
+    CONSTRAINT FK_id_direccion FOREIGN KEY (iddireccion) REFERENCES BDIV.Direccion (iddireccion)
 );
-PRINT 'Tabla Direccon_Alojamiento creada';
+PRINT 'Tabla Direccion_Alojamiento creada';
 GO
 
 -- Crear tabla Proveedor_Alojamiento
@@ -604,7 +604,7 @@ CREATE TABLE Hospedaje.Tipo_habitacion (
     descripcion varchar(max),
     fecha_registro datetime DEFAULT GETDATE()
 );
-PRINT 'Tabla Tipo_habiatacion creada';
+PRINT 'Tabla Tipo_habitacion creada';
 GO
 
 -- Crear tabla Habitacion
@@ -630,7 +630,7 @@ CREATE TABLE Hospedaje.Habitacion (
     CONSTRAINT UQ_habitacion UNIQUE (idpersona, numero_habitacion, idalojamiento),
     CONSTRAINT FK_id_persona_habitacion FOREIGN KEY (idpersona) REFERENCES RRHH.Persona (idpersona),
     CONSTRAINT FK_id_alojamiento_habitacion FOREIGN KEY (idalojamiento) REFERENCES Hospedaje.Alojamiento (idalojamiento),
-    CONSTRAINT FK_id_tipo_habitacion FOREIGN KEY (idtipohabitacion) REFERENCES Hospedaje.Tipo_Habitacion (idtipohabitacion)
+    CONSTRAINT FK_id_tipo_habitacion FOREIGN KEY (idtipohabitacion) REFERENCES Hospedaje.Tipo_habitacion (idtipohabitacion)
 );
 PRINT 'Tabla Habitacion creada';
 GO
@@ -675,8 +675,8 @@ CREATE TABLE Lugar.Direccion_LugarTuristico (
     es_Principal bit DEFAULT 0,
     fecha_registro datetime DEFAULT GETDATE(),
     CONSTRAINT PK_dire_lugarturistico PRIMARY KEY (idlugarturistico, iddireccion),
-    CONSTRAINT FK_id_lugar_turistico FOREIGN KEY (idlugarturistico) REFERENCES Lugar.Lugar_Turistico (idlugarturistico),
-    CONSTRAINT FK_id_direccion_lugar_t FOREIGN KEY (iddireccion) REFERENCES JLLB.Direccion (iddireccion)
+    CONSTRAINT FK_id_lugar_turistico FOREIGN KEY (idlugarturistico) REFERENCES Lugar.Lugar_turistico (idlugarturistico),
+    CONSTRAINT FK_id_direccion_lugar_t FOREIGN KEY (iddireccion) REFERENCES BDIV.Direccion (iddireccion)
 );
 PRINT 'Tabla Lugar.Direccion_LugarTuristico creada';
 GO
@@ -729,175 +729,171 @@ CREATE TABLE Transporte.Vehiculo (
 PRINT 'Tabla Vehiculo creado';
 GO
 
---Crear tabla Tipo_paquete
-if OBJECT_ID('Lugar.Tipo_Paquete', 'U') is not null
-begin
-    Drop Table Lugar.Tipo_Paquete;
-    print 'La tabla Tipo_Paquete Eliminada';
-end
-go
+-- Crear tabla Tipo_paquete
+IF OBJECT_ID('Lugar.Tipo_Paquete', 'U') IS NOT NULL
+BEGIN
+    DROP TABLE Lugar.Tipo_Paquete;
+    PRINT 'La tabla Tipo_Paquete Eliminada';
+END
+GO
 
 CREATE TABLE Lugar.Tipo_Paquete (
-    idtipopaquete int not null identity(1,1),
-    constraint PK_Tipo_Paquete primary key (idtipopaquete), nombre varchar(50) not null,
-    constraint UQ_nombre_tipo_paquete UNIQUE (nombre), descripcion varchar(max),
-    fecha_registro datetime default getdate()
+    idtipopaquete int NOT NULL IDENTITY(1,1),
+    CONSTRAINT PK_Tipo_Paquete PRIMARY KEY (idtipopaquete),
+    nombre varchar(50) NOT NULL,
+    CONSTRAINT UQ_nombre_tipo_paquete UNIQUE (nombre),
+    descripcion varchar(max),
+    fecha_registro datetime DEFAULT GETDATE()
 ); 
-print 'Tabla Tipo_Paquete Creada';
-go
+PRINT 'Tabla Tipo_Paquete Creada';
+GO
 
---Crear tabla Paquete
-if OBJECT_ID('Lugar.Paquete', 'U') is not null
-begin
-    Drop Table Lugar.Paquete;
-    print 'La tabla Lugar.Paquete Eliminada';
-end
-go
+-- Crear tabla Paquete
+IF OBJECT_ID('Lugar.Paquete', 'U') IS NOT NULL
+BEGIN
+    DROP TABLE Lugar.Paquete;
+    PRINT 'La tabla Lugar.Paquete Eliminada';
+END
+GO
 
 CREATE TABLE Lugar.Paquete (
-    idpaquete int identity (1,1),
-    constraint PK_paquete primary key (idpaquete),
-    nombre_paquete varchar(200) not null,
-    idtipopaquete int not null,
-    constraint FK_idtipopaquete
-    foreign key (idtipopaquete) references lugar.tipo_paquete (idtipopaquete),
-    duracion_dias int not null,
-    duracion_noches int not null,
-    precio_base decimal (10,2) not null,
-    precio_persona_adicional decimal (10,2), default 0.00,
-    capacidad_min int default 1,
-    capacidad_max int default 10,
-    inc_hospedaje bit default 0,
-    inc_transporte bit default 0,
-    inc_alimentacion bit default 0,
-    inc_guia bit default 0,
-    estado_paquete varchar(20) default 'Activo',
-    fecha_registro datetime default getdate(),
-    constraint CHK_estado_paquete
-    CHECK (estado_paquete in ('Activo', 'Inactivo', 'Promocion'))
+    idpaquete int IDENTITY(1,1),
+    CONSTRAINT PK_paquete PRIMARY KEY (idpaquete),
+    nombre_paquete varchar(200) NOT NULL,
+    idtipopaquete int NOT NULL,
+    CONSTRAINT FK_idtipopaquete FOREIGN KEY (idtipopaquete) REFERENCES Lugar.Tipo_Paquete (idtipopaquete),
+    duracion_dias int NOT NULL,
+    duracion_noches int NOT NULL,
+    precio_base decimal(10,2) NOT NULL,
+    precio_persona_adicional decimal(10,2) DEFAULT 0.00,
+    capacidad_min int DEFAULT 1,
+    capacidad_max int DEFAULT 10,
+    inc_hospedaje bit DEFAULT 0,
+    inc_transporte bit DEFAULT 0,
+    inc_alimentacion bit DEFAULT 0,
+    inc_guia bit DEFAULT 0,
+    estado_paquete varchar(20) DEFAULT 'Activo',
+    fecha_registro datetime DEFAULT GETDATE(),
+    CONSTRAINT CHK_estado_paquete CHECK (estado_paquete IN ('Activo', 'Inactivo', 'Promocion'))
 );
-print 'Tabla Paquete Creada';   
-go
+PRINT 'Tabla Paquete Creada';   
+GO
 
---Crear tabla Medio_Pago
-
-if OBJECT_ID('Ventas.Medio_Pago', 'U') is not null
-begin
-    Drop Table Ventas. Medio_Pago;
-    print 'La tabla Medio_Pago Eliminada';
-end
-go
+-- Crear tabla Medio_Pago
+IF OBJECT_ID('Ventas.Medio_Pago', 'U') IS NOT NULL
+BEGIN
+    DROP TABLE Ventas.Medio_Pago;
+    PRINT 'La tabla Medio_Pago Eliminada';
+END
+GO
 
 CREATE TABLE Ventas.Medio_Pago (
-    idmediopago int identity (1,1),
-    constraint PK_medio_pago primary key (idmediopago),
-    nombre_medio varchar(50) not null,
-    Constraint UQ_medio_pago UNIQUE (nombre_medio),
-    tipo varchar(30) not null
-    constraint CHK_tipo_medio
-    CHECK (tipo in ('Efectivo', 'Tarjeta', 'Transferencia', 'Billetera Digital')),
-    comision_porcentaje decimal(10,2) default 0.00,
-    fecha_registro datetime default getdate(),
+    idmediopago int IDENTITY(1,1),
+    CONSTRAINT PK_medio_pago PRIMARY KEY (idmediopago),
+    nombre_medio varchar(50) NOT NULL,
+    CONSTRAINT UQ_medio_pago UNIQUE (nombre_medio),
+    tipo varchar(30) NOT NULL
+        CONSTRAINT CHK_tipo_medio CHECK (tipo IN ('Efectivo', 'Tarjeta', 'Transferencia', 'Billetera Digital')),
+    comision_porcentaje decimal(10,2) DEFAULT 0.00,
+    fecha_registro datetime DEFAULT GETDATE()
+); 
+PRINT 'LA TABLA MEDIO_PAGO CREADA'; 
+GO
 
-    ); 
-    PRINT 'LA TABLA MEDIO_PAGO CREADA'; 
-    GO
+-- Crear Tabla Estado_Reserva
+IF OBJECT_ID('Ventas.Estado_Reserva', 'U') IS NOT NULL
+BEGIN
+    DROP TABLE Ventas.Estado_Reserva;
+    PRINT 'La tabla Ventas.Estado_Reserva Eliminada';
+END
+GO 
 
-    --Crear Tabla Estadio_Reserva
-    if OBJECT_ID('Ventas.Estado_Reserva', 'U') is not null
-begin
-    Drop Table Ventas.Estado_Reserva;
-    print 'La tabla Ventas.Estado_Reserva Eliminada';
-end
-go 
+CREATE TABLE Ventas.Estado_Reserva (
+    IDESTADORESERVA INT IDENTITY(1,1), 
+    CONSTRAINT PK_ESTADO_RESERVA PRIMARY KEY (IDESTADORESERVA),
+    NOMBRE VARCHAR(30) NOT NULL, 
+    DESCRIPCION VARCHAR(MAX) NULL, 
+    fecha_registro datetime DEFAULT GETDATE()
+); 
+PRINT 'Tabla Estado_Reserva creada'; 
+GO 
 
- CREATE TABLE Ventas.Estado_Reserva (
-  IDESTADORESERVA INT IDENTITY (1,1), 
-  CONSTRAINT PK_ESTADO_RESERVA PRIMARY KEY (IDESTADORESERVA),
-  NOMBRE VARCHAR (30) NOT NULL, 
-  DESCRIPCION VARCHAR (MAX) NULL, 
-  fecha_registro datetime default getdate(),
+-- Crear Tabla Ventas.Reserva 
+IF OBJECT_ID('Ventas.Reserva', 'U') IS NOT NULL
+BEGIN
+    DROP TABLE Ventas.Reserva;
+    PRINT 'La tabla Ventas.Reserva Eliminada';
+END
+GO 
 
- ); 
- PRINT 'Tabla Estado_Reserva creada'; 
- GO 
-
-  --Crear Tabla Ventas.Reserva 
-    if OBJECT_ID('Ventas.Reserva', 'U') is not null
-begin
-    Drop Table Ventas.Reserva;
-    print 'La tabla Ventas.Reserva Eliminada';
-end
-go 
-
-CREATE TABLE Ventas.Reserva( 
-IDRESERVA INT IDENTITY (1,1), 
-CONSTRAINT PK_RESERVA PRIMARY KEY (IDRESERVA), 
-CODIGO_RESERVA VARCHAR (20) NOT NULL, 
-CONSTRAINT UQ_CODIGO_RESERVA UNIQUE (CODIGO_RESERVA),
-IDCLIENTE INT NOT NULL, 
-IDPAQUETE INT NOT NULL, 
-IDEMPLEADO INT NOT NULL,
-IDALOJAMIENTO INT NULL, 
-IDHABITACION INT NULL,
-FECHA_RESERVA DATETIME DEFAULT GETDATE(), 
-FECHA_INICIO DATE NOT NULL,
-FECHA_TERMINO DATE NOT NULL, 
-NUMERO_PERSONA INT NOT NULL, 
-PRECIO_TOTAL DECIMAL (10,2) NOT NULL, 
-IDESTADORESERVA INT NOT NULL, 
-OBSERVACIONES VARCHAR (500) NULL, 
-FECHA_REGISTRO DATETIME DEFAULT GETDATE(),
-CONSTRAINT FK_CLIENTE_RESERVA FOREIGN KEY (IDCLIENTE) REFERENCES Ventas.cliente(idpersona), 
-CONSTRAINT FK_PAQUETE_EN_RESERVA FOREIGN KEY (IDPAQUETE) REFERENCES Lugar.Paquete(IDPAQUETE), 
-CONSTRAINT FK_EMPLEADO_RESERVA FOREIGN KEY (IDEMPLEADO) REFERENCES RRHH.empleado( idpersona), 
-CONSTRAINT FK_ALOJAMIENTO_RESERVA FOREIGN KEY (IDALOJAMIENTO) REFERENCES Hospedaje.Alojamiento(IDALOJAMIENTO), 
-CONSTRAINT FK_HABITACION_RESERVA FOREIGN KEY (IDHABITACION) REFERENCES Hospedaje.Habitacion(IDHABITACION), 
-CONSTRAINT FK_ESTADO_RESERVA FOREIGN KEY (IDESTADORESERVA) REFERENCES Ventas.Estado_Reserva(IDESTADORESERVA), 
-
+CREATE TABLE Ventas.Reserva ( 
+    IDRESERVA INT IDENTITY(1,1), 
+    CONSTRAINT PK_RESERVA PRIMARY KEY (IDRESERVA), 
+    CODIGO_RESERVA VARCHAR(20) NOT NULL, 
+    CONSTRAINT UQ_CODIGO_RESERVA UNIQUE (CODIGO_RESERVA),
+    IDCLIENTE INT NOT NULL, 
+    IDPAQUETE INT NOT NULL, 
+    IDEMPLEADO INT NOT NULL,
+    IDALOJAMIENTO INT NULL, 
+    IDHABITACION INT NULL,
+    FECHA_RESERVA DATETIME DEFAULT GETDATE(), 
+    FECHA_INICIO DATE NOT NULL,
+    FECHA_TERMINO DATE NOT NULL, 
+    NUMERO_PERSONA INT NOT NULL, 
+    PRECIO_TOTAL DECIMAL(10,2) NOT NULL, 
+    IDESTADORESERVA INT NOT NULL, 
+    OBSERVACIONES VARCHAR(500) NULL, 
+    FECHA_REGISTRO DATETIME DEFAULT GETDATE(),
+    CONSTRAINT FK_CLIENTE_RESERVA FOREIGN KEY (IDCLIENTE) REFERENCES Ventas.Cliente(idpersona), 
+    CONSTRAINT FK_PAQUETE_EN_RESERVA FOREIGN KEY (IDPAQUETE) REFERENCES Lugar.Paquete(IDPAQUETE), 
+    CONSTRAINT FK_EMPLEADO_RESERVA FOREIGN KEY (IDEMPLEADO) REFERENCES RRHH.Empleado(idpersona), 
+    CONSTRAINT FK_ALOJAMIENTO_RESERVA FOREIGN KEY (IDALOJAMIENTO) REFERENCES Hospedaje.Alojamiento(IDALOJAMIENTO), 
+    CONSTRAINT FK_HABITACION_RESERVA FOREIGN KEY (IDHABITACION) REFERENCES Hospedaje.Habitacion(IDHABITACION), 
+    CONSTRAINT FK_ESTADO_RESERVA FOREIGN KEY (IDESTADORESERVA) REFERENCES Ventas.Estado_Reserva(IDESTADORESERVA)
 ); 
 PRINT 'LA TABLA Ventas.Reserva CREADA'; 
 GO 
 
- --Crear Tabla Ventas.Pago 
-    if OBJECT_ID(' Ventas.Pago', 'U') is not null
-begin
-    Drop Table  Ventas.Pago;
-    print 'La tabla  Ventas.Pago Eliminada';
-end
-go 
+-- Crear Tabla Ventas.Pago 
+IF OBJECT_ID('Ventas.Pago', 'U') IS NOT NULL
+BEGIN
+    DROP TABLE Ventas.Pago;
+    PRINT 'La tabla Ventas.Pago Eliminada';
+END
+GO 
  
-CREATE TABLE  Ventas.Pago( 
-IDPAGO INT IDENTITY (1,1), 
-CONSTRAINT PK_PAGO PRIMARY KEY (IDPAGO), 
-IDRESERVA INT NOT NULL, 
-CONSTRAINT FK_RESERVA_PAGO FOREIGN KEY (IDRESERVA) REFERENCES Ventas.Reserva(IDRESERVA), 
-IDMEDIOPAGO INT NOT NULL, 
-CONSTRAINT FK_MEDIO_PAGO FOREIGN KEY (IDMEDIOPAGO) REFERENCES Ventas.Medio_Pago(IDMEDIOPAGO), 
-MONTO DECIMAL (10,2) NOT NULL, 
-FECHA_PAGO DATETIME DEFAULT GETDATE(), 
-NUM_OPERACION VARCHAR (50) NOT NULL, 
-COMPROBANTE VARCHAR (100), 
-ESTADO_PAGO VARCHAR (15) DEFAULT 'PENDIENTE', 
-FECHA_REGISTRO DATETIME DEFAULT GETDATE(), 
-CONSTRAINT CHK_ESTADO_PAGO CHECK (ESTADO_PAGO IN ('PENDIENTE', 'CONFIRMADO', 'RECHAZADO', 'ANULADO'))
+CREATE TABLE Ventas.Pago ( 
+    IDPAGO INT IDENTITY(1,1), 
+    CONSTRAINT PK_PAGO PRIMARY KEY (IDPAGO), 
+    IDRESERVA INT NOT NULL, 
+    CONSTRAINT FK_RESERVA_PAGO FOREIGN KEY (IDRESERVA) REFERENCES Ventas.Reserva(IDRESERVA), 
+    IDMEDIOPAGO INT NOT NULL, 
+    CONSTRAINT FK_MEDIO_PAGO FOREIGN KEY (IDMEDIOPAGO) REFERENCES Ventas.Medio_Pago(IDMEDIOPAGO), 
+    MONTO DECIMAL(10,2) NOT NULL, 
+    FECHA_PAGO DATETIME DEFAULT GETDATE(), 
+    NUM_OPERACION VARCHAR(50) NOT NULL, 
+    COMPROBANTE VARCHAR(100), 
+    ESTADO_PAGO VARCHAR(15) DEFAULT 'PENDIENTE', 
+    FECHA_REGISTRO DATETIME DEFAULT GETDATE(), 
+    CONSTRAINT CHK_ESTADO_PAGO CHECK (ESTADO_PAGO IN ('PENDIENTE', 'CONFIRMADO', 'RECHAZADO', 'ANULADO'))
 ); 
 PRINT 'TABLA PAGO CREADA'; 
 GO
 
---CREAR TABLA PAGO 
-IF OBJECT_ID('Lugar.Paquete_Lugar' , 'U') IS NOT NULL
+-- Crear Tabla Lugar.Paquete_Lugar
+IF OBJECT_ID('Lugar.Paquete_Lugar', 'U') IS NOT NULL
 BEGIN 
-DROP TABLE Lugar.Paquete_Lugar
-PRINT 'La Tabla Lugar.Paquete_Lugar eliminada'; 
-END GO
+    DROP TABLE Lugar.Paquete_Lugar;
+    PRINT 'La Tabla Lugar.Paquete_Lugar eliminada'; 
+END 
+GO
  
- CREATE TABLE Lugar.Paquete_Lugar(
- IDPAQUETE INT NOT NULL,
- IDLUGARTURISTICO INT NOT NULL, 
- CONSTRAINT PK_PAQUETE_LUGAR PRIMARY KEY (IDPAQUETE , IDLUGARTURISTICO), 
- CONSTRAINT FK_PAQLUGAR_PAQUETE
- ); 
- PRINT 'TABLA PAQUETE_LUGAR CREADA'; 
- GO
-
+CREATE TABLE Lugar.Paquete_Lugar (
+    IDPAQUETE INT NOT NULL,
+    IDLUGARTURISTICO INT NOT NULL, 
+    CONSTRAINT PK_PAQUETE_LUGAR PRIMARY KEY (IDPAQUETE, IDLUGARTURISTICO), 
+    CONSTRAINT FK_PAQLUGAR_PAQUETE FOREIGN KEY (IDPAQUETE) REFERENCES Lugar.Paquete(IDPAQUETE),
+    CONSTRAINT FK_PAQLUGAR_LUGAR FOREIGN KEY (IDLUGARTURISTICO) REFERENCES Lugar.Lugar_turistico(idlugarturistico)
+); 
+PRINT 'TABLA PAQUETE_LUGAR CREADA'; 
+GO
