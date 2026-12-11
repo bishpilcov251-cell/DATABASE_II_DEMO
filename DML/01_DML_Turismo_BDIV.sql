@@ -158,7 +158,7 @@ GO
 
 --Tabla Cargo RRHH 
 DELETE FROM RRHH.Cargo;
-DBCC CHECKIDENT (N'BDIV.Cargo', RESEED, 0);
+DBCC CHECKIDENT (N'RRHH.Cargo', RESEED, 0);
 
 SELECT * FROM RRHH.Cargo
 SELECT * FROM Turismo_JLLB.RRHH.Cargo
@@ -189,15 +189,33 @@ DBCC CHECKIDENT (N'RRHH.TipoDocumento', RESEED, 0);
 
 
  -- Tabla Medio Pago 
- SELECT * FROM Ventas.Medio_Pago
- SELECT * FROM Turismo_JLLB.Ventas.Medio_Pago
- INSERT INTO Ventas.Medio_Pago
- SELECT 
- 
- GETDATE() as fecha_registro
- From Turismo_JLLB.Ventas.Medio_Pago
+ DELETE FROM Ventas.Medio_Pago;
+DBCC CHECKIDENT (N'Ventas.Medio_Pago', RESEED, 0);
+
+SELECT * FROM Ventas.Medio_Pago;
+SELECT * FROM Turismo_JLLB.Ventas.Medio_Pago;
+
+INSERT INTO Ventas.Medio_Pago (
+    nombre_medio,
+    tipo,
+    comision_porcentaje,
+    fecha_registro
+)
+SELECT
+    mp.nombre_medio,
+    mp.tipo,
+    ISNULL(mp.comision_porcentaje, 0.00),
+    'Activo', -- o mp.estado_medio si existe en Turismo_JLLB.Ventas.Medio_Pago
+    GETDATE()
+FROM Turismo_JLLB.Ventas.Medio_Pago AS mp;
+GO
+
+SELECT * FROM Ventas.Medio_Pago;
+GO
 
  --Tabla Tipo Habitacion 
+  DELETE FROM Hospedaje.Tipo_habitacion;
+DBCC CHECKIDENT (N'Hospedaje.Tipo_habitacion', RESEED, 0);
 
  SELECT * FROM Hospedaje.Tipo_habitacion
  SELECT * FROM Turismo_JLLB.Hospedaje.Tipo_Habitacion
@@ -211,18 +229,25 @@ DBCC CHECKIDENT (N'RRHH.TipoDocumento', RESEED, 0);
  From Turismo_JLLB.Hospedaje.Tipo_Habitacion
 
  --Tabla Tipo Transporte
+ DELETE FROM Transporte.Tipo_transporte;
+DBCC CHECKIDENT (N'Transporte.Tipo_transporte', RESEED, 0);
+
 
  SELECT * FROM Transporte.Tipo_transporte
  SELECT * FROM Turismo_JLLB.Transporte.Tipo_Transporte
 
  INSERT INTO Transporte.Tipo_transporte
  SELECT 
+ 
  nombre, 
- descripcion
+ descripcion, 
+ GETDATE() AS fecha_registro
 
  From Turismo_JLLB.Transporte.Tipo_Transporte
  
  --Tabla Categoria Proveedor
+  DELETE FROM Compras.Categoria_Proveedor;
+DBCC CHECKIDENT (N'Compras.Categoria_Proveedor', RESEED, 0);
 
  SELECT * FROM Compras.Categoria_Proveedor
  SELECT * FROM Turismo_JLLB.Compras.Categoria_Proveedor
@@ -230,12 +255,15 @@ DBCC CHECKIDENT (N'RRHH.TipoDocumento', RESEED, 0);
  INSERT INTO Compras.Categoria_Proveedor
  SELECT 
  nomcat_proveedor, 
- descripcion, GETDATE() AS 
- fecha_registro
+ descripcion, 
+ GETDATE() AS fecha_registro
 
  From Turismo_JLLB.Compras.Categoria_Proveedor
 
  --Tabla Estado Reserva 
+   DELETE FROM Ventas.Estado_Reserva;
+DBCC CHECKIDENT (N'Ventas.Estado_Reserva', RESEED, 0);
+
  SELECT * FROM  Ventas.Estado_Reserva
  SELECT * FROM Turismo_JLLB.Ventas.Estado_Reserva
 
@@ -258,44 +286,87 @@ DBCC CHECKIDENT (N'RRHH.TipoDocumento', RESEED, 0);
 
  From Turismo_JLLB.Lugar.Lugar_turistico
 
- ALTER TABLE LUGAR.PAQUETE
- ADD descripcion varchar(max) null
+ --Consult
+ IF COL_LENGTH('Lugar.Paquete', 'descripcion') IS NULL
+BEGIN
+    ALTER TABLE Lugar.Paquete
+    ADD descripcion VARCHAR(MAX) NULL;
+END
+GO
 
- --Tabla Paquete
+-- Ajustar CHK_estado_paquete si necesitas permitir 'Inactivo'
+IF OBJECT_ID('Lugar.CHK_estado_paquete', 'C') IS NOT NULL
+BEGIN
+    ALTER TABLE Lugar.Paquete DROP CONSTRAINT CHK_estado_paquete;
+END
+GO
+
+ALTER TABLE Lugar.Paquete
+ADD CONSTRAINT CHK_estado_paquete
+    CHECK (estado_paquete IN ('Activo', 'Inactivo', 'Promocion'));
+GO
+
+
+--REcuperaciòn 2 
+
+INSERT INTO Lugar.Tipo_Paquete (nombre, descripcion, fecha_registro)
+SELECT
+    orig.nombre,
+    orig.descripcion,
+    GETDATE()
+FROM Turismo_JLLB.Lugar.Tipo_Paquete AS orig
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Lugar.Tipo_Paquete AS dest
+    WHERE dest.nombre = orig.nombre
+);
+GO
+
+ --Tabla Lugar.Paquete
+DELETE FROM Lugar.Paquete
+DBCC CHECKIDENT (N'Lugar.Paquete', RESEED, 0);
  SELECT * FROM Lugar.Paquete
  SELECT * FROM Turismo_JLLB.Lugar.Paquete
+INSERT INTO Lugar.Paquete
+SELECT
+    nombre_paquete,
+    idtipopaquete,
+    duracion_dias,
+    duracion_noches,
+    precio_base,
+    precio_persona_adicional,
+    capacidad_min,
+    capacidad_max,
+    inc_hospedaje,
+    inc_transporte,
+    inc_alimentacion,
+    inc_guia,
+    estado_paquete,
+    fecha_registro,
+    descripcion
+    From Turismo_JLLB.Lugar.Paquete
 
- INSERT INTO Lugar.Paquete
- SELECT 
- nombre_paquete,
- idpaquete, 
- duracion_dias, 
- duracion_noches, 
- precio_base, 
- precio_persona_adicional,
- capacidad_min,
- capacidad_max ,
- inc_hospedaje,
- inc_transporte,
- inc_alimentacion 
- inc_guia, 
- estado_paquete,
- GETDATE() AS fecha_registro  
- FROM Turismo_JLLB.Lugar.Paquete
 
- --Tabla Paquete Lugar 
- SELECT * FROM Lugar.Paquete_Lugar
- SELECT * FROM Turismo_JLLB.Lugar.Paquete_Lugar
+ --Tabla Paquete Lugar
+ DELETE FROM Lugar.Paquete_Lugar;
 
- INSERT INTO Lugar.Paquete
- SELECT 
- idlugarturistico
- 
 
- FROM Turismo_JLLB.Lugar.Paquete_Lugar
+SELECT * FROM Lugar.Paquete_Lugar;
+SELECT * FROM Turismo_JLLB.Lugar.Paquete_Lugar;
+INSERT INTO Lugar.Paquete_Lugar
+SELECT 
+idpaquete, 
+idlugarturistico, 
+orden_visita, 
+tiempo_visita_horas, 
+GETDATE() AS fecha_registro
+FROM Turismo_JLLB.Lugar.Paquete_Lugar
+
+
  --Tabla Direccion Lugar 
- DELETE FROM Lugar.Direccion_LugarTuristico;
-DBCC CHECKIDENT (N'Lugar.Direccion_LugarTuristico', RESEED, 0);
+
+DELETE FROM Lugar.Direccion_LugarTuristico;
+
   SELECT * FROM Lugar.Direccion_LugarTuristico
  SELECT * FROM Turismo_JLLB. Lugar.Direccion_LugarTuristico
 
@@ -304,40 +375,61 @@ DBCC CHECKIDENT (N'Lugar.Direccion_LugarTuristico', RESEED, 0);
  iddireccion,
  tipo_direccion, 
  Referencia, 
- es_principal,
+ es_Principal AS es_principal,
  GETDATE() AS fecha_registro
  FROM Turismo_JLLB. Lugar.Direccion_LugarTuristico
 
- --Tabla RRHH Persona 
+-- Tabla RRHH Persona 
 
-DELETE FROM RRHH.Persona;
+DELETE FROM RRHH.Persona
 DBCC CHECKIDENT (N'RRHH.Persona', RESEED, 0);
  SELECT * FROM RRHH.Persona
  SELECT * FROM Turismo_JLLB.RRHH.Persona 
 
  INSERT INTO RRHH.Persona
  SELECT 
+ 
  tipo_persona,
  nombres,
  apaterno, 
  amaterno,
  razon_social, 
- nombre_comercial, 
+ nombre_comercial,
  idtipodocumento, 
- numero_documento, telefono, 
+ numero_documento, 
+ telefono, 
  email, 
  idnacionalidad, 
  estado,
  GETDATE() AS fecha_registro
  FROM  Turismo_JLLB.RRHH.Persona 
 
+ --Tabla Hospedaje Alojamiento
+ SELECT * From Hospedaje.Alojamiento
+ Select * From Turismo_JLLB.Hospedaje.Alojamiento
 
+ INSERT INTO Hospedaje.Alojamiento
+ SELECT 
+ idtipoalojamiento,
+ nombre, 
+ telefono, 
+ correo, 
+ Categoria_Estrellas, 
+ GETDATE() AS fecha_registro
+ From Turismo_JLLB.Hospedaje.Alojamiento
 
+  --Tabla Dirección Proveedor
+  DELETE FROM Compras.Direccion_Proveedor
+DBCC CHECKIDENT (N'Compras.Direccion_Proveedor', RESEED, 0);
 
+ SELECT * From Compras.Direccion_Proveedor
+ Select * From Turismo_JLLB.Compras.Direccion_Proveedor
 
- 
-
-
-
-
-
+ INSERT INTO Compras.Direccion_Proveedor
+ SELECT 
+ iddireccion, 
+ tipo_direccion, 
+ es_principal, 
+ estado_proveedor,
+ GETDATE() AS fecha_registro
+ From Turismo_JLLB.Compras.Direccion_Proveedor
